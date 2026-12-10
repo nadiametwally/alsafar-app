@@ -1,6 +1,6 @@
 /* عامل الخدمة: يحفظ واجهة التطبيق ليفتح بسرعة وبدون إنترنت.
    النتائج نفسها لا تُحفظ أبداً — تُجلب من الخادم في كل مرة. */
-const CACHE = 'results-app-v91';
+const CACHE = 'results-app-v92';
 const SHELL = ['./', './index.html', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
@@ -22,4 +22,22 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
+});
+
+/* 🔔 تنبيهات الجوال (تصل من Firebase Cloud Messaging) — تُعرض على شاشة الجوال حتى لو كان التطبيق مغلقاً */
+self.addEventListener('push', e => {
+  let j = {}; try { j = e.data ? e.data.json() : {}; } catch (x) { j = { data: { title: e.data ? e.data.text() : '' } }; }
+  const d = j.data || {}, n = j.notification || {};
+  const title = d.title || n.title || 'بوابة السفر الإلكترونية', body = d.body || n.body || 'لديك تنبيه جديد من المدرسة.';
+  e.waitUntil(self.registration.showNotification(title, {
+    body, icon: './icons/icon-192.png', badge: './icons/icon-192.png', dir: 'rtl', lang: 'ar',
+    tag: d.tag || 'alsafar', renotify: true, data: { url: './' }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) if (c.url.indexOf(self.registration.scope) === 0 && 'focus' in c) return c.focus();
+    return clients.openWindow(self.registration.scope);
+  }));
 });
