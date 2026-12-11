@@ -1324,6 +1324,7 @@ function demoLookup(r){
 /* ========= العرض التجريبي: التحقق ولوحة الإدارة ========= */
 const DEMO_VIEWS = {}, DEMO_CREDIT = {};
 function demoCall(fn, arg){
+  if(fn==='pushConfig'||fn==='pushRegister'||fn==='pushUnregister') return {status:'ok', on:true};
   if(fn==='getPublicConfig'){ const it = DEMO_NOTES.filter(n => n.who === 'all').slice(0, 5).map(n => n.title); return Object.assign({}, DEMO_CONFIG, {news: it.length ? {title:it[0], items:it} : null}); }
   if(fn==='verifyCertificate') return demoVerify(arg);
   if(fn==='setPaid') return {status:'ok', value:'مسدد'};
@@ -1554,7 +1555,7 @@ function call(fn, arg){
     if(IS_GAS){ google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](arg); return; }
     if(IS_API){
       // نص عادي (text/plain) حتى لا يحتاج المتصفح لطلب إذن مسبق (CORS)
-      const ACT = { parentAuth:'parentAuth', setPaid:'paySet', getPublicConfig:'config', lookupResult:'lookup', verifyCertificate:'verify', getAdminStats:'stats', getStudentPercents:'percents', simulatePayment:'simpay', getFollowUp:'follow', saveFollowPlan:'followSave', getLevelReports:'reports', rateExperience:'rate', trackEvent:'track', getImpact:'impact', getDept:'dept', getCases:'cases', saveCase:'caseSave', getPins:'pins', genPins:'pinsGen', getAudit:'audit', logCaseMsg:'caseMsg', prepCaseMsg:'msgPrep', getAckInfo:'ackInfo', saveAck:'ackSave', saveDevice:'devSave', getInbox:'inbox', sendNotice:'notify', listNotices:'notifList', getSlots:'slots', bookSlot:'book', cancelSlot:'unbook', manageSlots:'slotsAdmin', getJourney:'journey' };
+      const ACT = { pushConfig:'pushCfg', pushRegister:'pushReg', pushUnregister:'pushOff', parentAuth:'parentAuth', setPaid:'paySet', getPublicConfig:'config', lookupResult:'lookup', verifyCertificate:'verify', getAdminStats:'stats', getStudentPercents:'percents', simulatePayment:'simpay', getFollowUp:'follow', saveFollowPlan:'followSave', getLevelReports:'reports', rateExperience:'rate', trackEvent:'track', getImpact:'impact', getDept:'dept', getCases:'cases', saveCase:'caseSave', getPins:'pins', genPins:'pinsGen', getAudit:'audit', logCaseMsg:'caseMsg', prepCaseMsg:'msgPrep', getAckInfo:'ackInfo', saveAck:'ackSave', saveDevice:'devSave', getInbox:'inbox', sendNotice:'notify', listNotices:'notifList', getSlots:'slots', bookSlot:'book', cancelSlot:'unbook', manageSlots:'slotsAdmin', getJourney:'journey' };
       const body = JSON.stringify(Object.assign({ action: ACT[fn] }, typeof arg==='object' && arg ? arg : { code: arg }));
       const ac = window.AbortController ? new AbortController() : null, tm = setTimeout(() => { if(ac) ac.abort(); }, 25000);
       fetch(API_URL.trim(), { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body, redirect:'follow', signal: ac ? ac.signal : undefined })
@@ -2001,7 +2002,7 @@ const ROLE_UI = [
   {k:'head', t:'رئيسة القسم', d:'قسمي وفصولي والتقوية', c1:'#2f5fd0', c2:'#1e3f96', i:'book', p:[['chart','الإحصائيات'],['book','قسمي وفصولي']]},
   {k:'social', t:'الأخصائية الاجتماعية', d:'الحالات والمقابلات', c1:'#d4566b', c2:'#a03349', i:'heart', p:[['users','حالات الأخصائية'],['chart','تقرير مستوى الطالبات'],['trend','المتابعة والدعم'],['cal','مواعيد المقابلات'],['msg','واتساب أولياء الأمور'],['bell','إشعارات أولياء الأمور']]},
   {k:'accounts', t:'قسم الحسابات', d:'السداد والرسوم', c1:'#16996b', c2:'#0b6e4b', i:'card', p:[['pay','السداد والمسددات']]},
-  {k:'media', t:'اللجنة الإعلامية', d:'الأوائل ولوحة الشرف', c1:'#e08a1e', c2:'#b4650a', i:'mega', p:[['medal','الأوائل'],['star','لوحة الشرف'],['doc','شهادات التقدير']]},
+  {k:'media', t:'اللجنة الإعلامية', d:'الأوائل ولوحة الشرف والإشعارات العامة', c1:'#e08a1e', c2:'#b4650a', i:'mega', p:[['medal','الأوائل'],['star','لوحة الشرف'],['doc','شهادات التقدير'],['mega','الإشعارات العامة']]},
 ];
 function renderAdminLogin(msg){
   cleanView(); document.body.classList.add('staff');
@@ -2069,7 +2070,7 @@ const ADM_TABS = [['stats','📊','الإحصائيات','مقارنة المو�
   ['sreport','📊','تقرير مستوى الطالبات','المساعد التربوي: تشخيص وتوصيات لكل طالبة'],['sfollow','🧭','المتابعة والدعم','يحتجن دعم والأكثر تحسّناً والخطة العلاجية'],
   ['mtop','🏆','الطالبات الأوائل','ترتيب الأوائل مع المكرر للطباعة'],['mhonor','🎖️','لوحة الشرف','لوحات الشرف جاهزة للطباعة'],['mcert','📜','شهادات التقدير','شهادة لكل طالبة وطباعة الكل']];
 /* الصفحات المتاحة لكل دور (والخادم يتحقق أيضاً) */
-const ROLE_TABS = {head:['stats'], social:['sreport','cases','sfollow','notify','slots'], accounts:['pay'], media:['mtop','mhonor','mcert']};
+const ROLE_TABS = {head:['stats'], social:['sreport','cases','sfollow','notify','slots'], accounts:['pay'], media:['mtop','mhonor','mcert','notify']};
 /* أزرار مختصرة تفتح صفحة فرعية مباشرة */
 const ALIAS = {sreport:['girls','report'], sfollow:['girls','follow'], mtop:['girls','top'], mhonor:['girls','honor'], mcert:['girls','cert']};
 const ROLE_GIRLS = {social:['report'], media:['top','honor','cert']};
@@ -2781,17 +2782,18 @@ async function renderNotify(d){
   const st = P.find(x => x.stage === f.stage), grades = st ? st.grades.map(g => g.label) : [];
   $('dashBody').innerHTML = `<section class="dcard wide" style="margin-bottom:12px"><h3>📣 إرسال إشعار لأولياء الأمور</h3>
       <div class="ntpl">${TPL.map((t, i) => `<button type="button" class="btn ghost sm" data-tpl="${i}">${t[0]}</button>`).join('')}</div>
-      <div class="pfil p2"><label>يصل إلى<select class="ssel" id="ntType">${[['all','الجميع'],['stage','مرحلة'],['grade','صف'],['student','طالبة محددة']].map(([v, l]) => optH(v, l, f.type)).join('')}</select></label>
+      <div class="pfil p2"><label>يصل إلى<select class="ssel" id="ntType">${(roleKey() === 'media' ? [['all','الجميع (إشعار عام)']] : [['all','الجميع'],['stage','مرحلة'],['grade','صف'],['student','طالبة محددة']]).map(([v, l]) => optH(v, l, f.type)).join('')}</select></label>
         ${f.type !== 'all' && f.type !== 'student' ? `<label>المرحلة<select class="ssel" id="ntStage">${f.stage ? '' : optH('','— اختر المرحلة —','')}${P.map(x => optH(x.stage, 'المرحلة ' + x.stage, f.stage)).join('')}</select></label>` : ''}
         ${f.type === 'grade' ? `<label>الصف<select class="ssel" id="ntGrade">${f.grade ? '' : optH('','— اختر الصف —','')}${grades.map(g => optH(g, 'الصف ' + g, f.grade)).join('')}</select></label>` : ''}
         ${f.type === 'student' ? `<label>المرحلة<select class="ssel" id="ntStage">${f.stage ? '' : optH('','— اختر المرحلة —','')}${P.map(x => optH(x.stage, 'المرحلة ' + x.stage, f.stage)).join('')}</select></label><label>الرقم المدني للطالبة<input class="auq" id="ntCivil" inputmode="numeric" maxlength="12" value="${esc(f.civil)}" placeholder="12 رقماً"></label>` : ''}</div>
       <label class="ntl">عنوان الإشعار<input class="auq" id="ntTitle" maxlength="80" value="${esc(f.title)}" placeholder="مثال: 🎉 نتائج الفصل الأول متاحة"></label>
       <label class="ntl">نص الإشعار<textarea id="ntBody" rows="4" maxlength="600" placeholder="اكتب الرسالة…">${esc(f.body)}</textarea></label>
       <label class="ntl">📅 تاريخ انتهاء الإشعار (اختياري)<input class="auq" id="ntUntil" type="date" value="${esc(f.until || '')}"><small class="unote" style="display:block;margin-top:2px">بعد هذا التاريخ يظهر الإشعار لأولياء الأمور مشطوباً بعلامة «⏱ انتهى» في آخر القائمة.</small></label>
+      <label class="ntl" style="display:flex;gap:8px;align-items:center;cursor:pointer;background:#fff8e6;border:1.5px solid #f0d58c;border-radius:12px;padding:8px 12px"><input type="checkbox" id="ntPush" ${f.push === false ? '' : 'checked'} style="width:20px;height:20px"><span>🔔 <b>أرسله أيضاً كتنبيه على جوالات أولياء الأمور</b><small style="display:block;color:#5b6475">يصل فوراً لكل ولي أمر فعّل التنبيهات من تطبيق البوابة</small></span></label>
       <button class="btn" id="ntGo" style="margin-top:8px">📣 إرسال الإشعار</button>
       <p class="unote">يظهر الإشعار في «🔔» داخل التطبيق لكل ولي أمر حفظ ابنته على جهازه («⭐ حفظ الطالبة على هذا الجهاز» بعد عرض النتيجة).</p></section>
     <section class="dcard wide"><h3>🗂 الإشعارات المرسلة</h3><div id="ntList"><span class="spin dark"></span></div></section>`;
-  const keep = () => { f.title = $('ntTitle').value; f.body = $('ntBody').value; f.until = $('ntUntil').value; if($('ntCivil')) f.civil = $('ntCivil').value; };
+  const keep = () => { f.push = !$('ntPush') || $('ntPush').checked; f.title = $('ntTitle').value; f.body = $('ntBody').value; f.until = $('ntUntil').value; if($('ntCivil')) f.civil = $('ntCivil').value; };
   document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { const t = TPL[Number(b.dataset.tpl)]; f.title = t[1]; f.body = t[2]; $('ntTitle').value = t[1]; $('ntBody').value = t[2]; });
   $('ntType').onchange = e => { keep(); f.type = e.target.value; f.grade = ''; renderNotify(d); };
   if($('ntStage')) $('ntStage').onchange = e => { keep(); f.stage = e.target.value; f.grade = ''; renderNotify(d); };
@@ -2807,10 +2809,10 @@ async function renderNotify(d){
     if(f.type === 'all' && !$('ntGo').classList.contains('cf')){ const g = $('ntGo'); g.classList.add('cf'); g.innerHTML = '⚠️ سيظهر لكل أولياء الأمور وفي شريط الأخبار — اضغط مرة أخرى للتأكيد';
       setTimeout(() => { if(g.isConnected && g.classList.contains('cf') && !g.disabled){ g.classList.remove('cf'); g.innerHTML = '📣 إرسال الإشعار'; } }, 6000); return; }
     const b = $('ntGo'); b.classList.remove('cf'); b.disabled = true; b.innerHTML = BUSY('جارٍ الإرسال…');
-    let r; try{ r = await call('sendNotice', {pin:adm.pin, type:f.type, stage:f.stage, grade:f.grade, civil:f.civil, title:f.title, body:f.body, until:f.until || ''}); }catch(e){ r = {status:'error', message:'تعذر الاتصال بالخادم.'}; }
+    let r; try{ r = await call('sendNotice', {pin:adm.pin, type:f.type, stage:f.stage, grade:f.grade, civil:f.civil, title:f.title, body:f.body, until:f.until || '', push:f.push !== false}); }catch(e){ r = {status:'error', message:'تعذر الاتصال بالخادم.'}; }
     b.disabled = false; b.innerHTML = '📣 إرسال الإشعار';
     if(r.status !== 'ok'){ showAlert({ico:'pick', title:'تعذّر الإرسال', body:esc(r.message || ''), btn:'حسناً'}); return; }
-    Object.assign(f, {title:'', body:'', civil:'', until:''}); showAlert({ico:'pick', title:'تم إرسال الإشعار ✓', body:'سيظهر لأولياء الأمور في «🔔 إشعارات المدرسة» داخل التطبيق.', btn:'حسناً', then:() => renderNotify(d)});
+    Object.assign(f, {title:'', body:'', civil:'', until:''}); showAlert({ico:'pick', title:'تم إرسال الإشعار ✓', body:'سيظهر لأولياء الأمور في «🔔 إشعارات المدرسة» داخل التطبيق.' + (r.pushed > 0 ? '<br>🔔 ووصل كتنبيه على <b>' + r.pushed + '</b> جهاز.' : ''), btn:'حسناً', then:() => renderNotify(d)});
   };
   let L; try{ L = await call('listNotices', {pin:adm.pin}); }catch(e){ L = {status:'error'}; }
   if(!$('ntList')) return;
@@ -4525,5 +4527,229 @@ init().catch(e => { console.error(e); hideSplash(); });
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
 </script>
+<!-- push-mod:start -->
+<style id="push-css">
+.pinst{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:420px;margin:14px auto 0;padding:12px 16px;border-radius:14px;border:2px solid var(--gold);background:linear-gradient(135deg,#0b2545,#13315c);color:#fff;font:700 15px 'Tajawal',sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(11,37,69,.25)}
+.pinst small{display:block;font-weight:500;font-size:12px;color:var(--gold2)}
+.pinst:active{transform:scale(.98)}
+.pushc{display:flex;gap:12px;align-items:center;margin:12px 0;padding:14px;border-radius:16px;background:linear-gradient(135deg,#fff8e6,#fff);border:2px solid #f0d58c;box-shadow:0 4px 14px rgba(212,162,76,.18)}
+.pushc.on{background:linear-gradient(135deg,#e3f6ee,#fff);border-color:#9fd9bf}
+.pushc .pbell{font-size:30px;flex:0 0 auto}
+.pushc .ptx{flex:1;min-width:0}
+.pushc .ptx b{display:block;color:var(--navy);font-size:16px}
+.pushc .ptx small{display:block;color:#3d4757;font-size:13px;line-height:1.6;margin-top:2px}
+.pushc .pbt{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+.pushc button{font:700 14px 'Tajawal',sans-serif;border-radius:12px;padding:10px 14px;cursor:pointer;border:0;background:var(--navy);color:#fff;white-space:nowrap}
+.pushc button.gold{background:linear-gradient(135deg,#d4a24c,#f2d07a);color:#0b2545}
+.pushc button.lite{background:#fff;color:var(--navy);border:1.5px solid #c9d1de;font-weight:600;font-size:12.5px;padding:7px 10px}
+.pushc button:disabled{opacity:.6}
+.pushc .perr{color:var(--bad);font-weight:700}
+@media(max-width:520px){.pushc{flex-wrap:wrap}.pushc .pbt{flex-direction:row;width:100%}.pushc .pbt button{flex:1}}
+.pmask{position:fixed;inset:0;z-index:2147483600;background:rgba(11,37,69,.55);display:flex;align-items:flex-end;justify-content:center;padding:10px}
+@media(min-width:700px){.pmask{align-items:center}}
+.pmod{background:#fff;border-radius:22px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:20px 18px 16px;box-shadow:0 20px 60px rgba(0,0,0,.35);font-family:'Tajawal',sans-serif;color:var(--ink)}
+.pmod h3{margin:0 0 4px;color:var(--navy);font-size:20px}
+.pmod .psub{margin:0 0 12px;color:#3d4757;font-size:14px;line-height:1.7}
+.pmod .pos{border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0;background:var(--soft)}
+.pmod .pos.me{border-color:var(--gold);background:#fffaf0}
+.pmod .pos h4{margin:0 0 8px;font-size:16px;color:var(--navy)}
+.pmod .pos ol{margin:0;padding-inline-start:22px;line-height:2;font-size:14.5px}
+.pmod .pos .note{margin:8px 0 0;font-size:12.5px;color:#7a5a12;background:#fff3d6;border-radius:10px;padding:6px 10px}
+.pmod .plink{display:flex;gap:8px;align-items:center;margin:10px 0;padding:10px;border-radius:12px;background:#eef3fb;direction:ltr;font:600 13px monospace;color:var(--navy);word-break:break-all}
+.pmod .plink button{flex:0 0 auto;font:700 13px 'Tajawal',sans-serif;border:0;border-radius:10px;background:var(--navy);color:#fff;padding:7px 10px;cursor:pointer}
+.pmod .pqr{text-align:center;margin:6px 0}.pmod .pqr img{width:150px;height:150px;image-rendering:pixelated}
+.pmod .pqr small{display:block;color:var(--muted);font-size:12px}
+.pmod .pgo{display:block;width:100%;margin:8px 0;padding:13px;border:0;border-radius:14px;font:800 16px 'Tajawal',sans-serif;cursor:pointer;background:linear-gradient(135deg,#d4a24c,#f2d07a);color:#0b2545;text-align:center;text-decoration:none}
+.pmod .pclose{display:block;width:100%;margin-top:6px;padding:11px;border:1.5px solid #c9d1de;border-radius:14px;background:#fff;color:var(--navy);font:700 15px 'Tajawal',sans-serif;cursor:pointer}
+.pnotif{position:fixed;top:10px;left:50%;transform:translate(-50%,-140%);z-index:2147483646;width:min(94vw,420px);display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:20px;background:rgba(250,250,252,.97);box-shadow:0 12px 40px rgba(0,0,0,.28);backdrop-filter:blur(10px);font-family:'Tajawal',sans-serif;transition:transform .45s cubic-bezier(.2,.9,.3,1.2);cursor:pointer;direction:rtl}
+.pnotif.show{transform:translate(-50%,0)}
+.pnotif .pic{flex:0 0 40px;height:40px;border-radius:10px;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:22px}
+.pnotif .pic img{width:40px;height:40px;border-radius:10px}
+.pnotif .pb{flex:1;min-width:0}
+.pnotif .pm{display:flex;justify-content:space-between;font-size:12px;color:#6b7280}
+.pnotif b{display:block;font-size:15px;color:#111;margin-top:1px}
+.pnotif span.bd{display:block;font-size:13.5px;color:#333;line-height:1.5}
+</style>
+<script id="push-js">
+/* ===== 🔔 تنبيهات الجوال لأولياء الأمور + 📲 زر تثبيت التطبيق =====
+   - نسخة التطبيق (GitHub Pages): تنبيهات حقيقية عبر Firebase Cloud Messaging.
+   - نسخة Apps Script: لا يسمح Google بالتنبيهات داخلها، فيوجَّه ولي الأمر لتثبيت التطبيق.
+   - النسخة التجريبية: محاكاة كاملة (تفعيل + تنبيه يظهر أعلى الشاشة) بدون خادم. */
+const PUSH_APP_URL = 'https://nadiametwally.github.io/alsafar-app/';
+const PUSH_FB = 'https://www.gstatic.com/firebasejs/10.14.1/';
+const PUSH_KEY = 'alsafar_push_v1';
+let pDeferred = null, pFresh = false;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pDeferred = e; });
+window.addEventListener('appinstalled', () => { pDeferred = null; document.querySelectorAll('.pinst').forEach(b => b.remove()); });
+const pStand = () => !!((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true);
+const pIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const pAndroid = () => /Android/i.test(navigator.userAgent);
+const pMobile = () => pIOS() || pAndroid();
+const pKind = () => (pIOS() ? 'آيفون' : pAndroid() ? 'أندرويد' : 'كمبيوتر') + (pStand() ? ' · تطبيق' : ' · متصفح');
+function pushSt(){ try{ return JSON.parse(localStorage.getItem(PUSH_KEY) || 'null'); }catch(e){ return null; } }
+function pushSave(o){ try{ o ? localStorage.setItem(PUSH_KEY, JSON.stringify(o)) : localStorage.removeItem(PUSH_KEY); }catch(e){} }
+const pushCan = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
+const pushOnCfg = () => IS_DEMO || !!(state.cfg && state.cfg.push);
+/* ولي الأمر داخل حسابه (أو له بنات محفوظات عندما يكون الحساب غير مفعّل) */
+function pushCtx(){ const K = kidsGet(); return K.length && (!pGateOn() || pAccGet()) ? K : null; }
+
+/* ---------- 📲 تثبيت التطبيق ---------- */
+function installBtn(id, sub){
+  if(pStand()) return '';
+  return `<button type="button" class="pinst" id="${id}"><span style="font-size:22px">📲</span><span>ثبّت التطبيق على جوالك<small>${sub || 'يفتح بلمسة — وتصلك النتائج والتنبيهات فوراً'}</small></span></button>`;
+}
+function pClose(){ const m = document.getElementById('pmask'); if(m) m.remove(); }
+function pModal(html){
+  pClose(); const m = document.createElement('div'); m.className = 'pmask'; m.id = 'pmask';
+  m.innerHTML = `<div class="pmod" role="dialog" aria-modal="true">${html}<button type="button" class="pclose" id="pmClose">إغلاق</button></div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click', e => { if(e.target === m) pClose(); }); $('pmClose').onclick = pClose;
+  return m;
+}
+function showInstall(){
+  const inApp = IS_API, ios = pIOS(), and = pAndroid();
+  const url = inApp ? location.href.split(/[?#]/)[0] : PUSH_APP_URL;
+  const iosS = `<div class="pos${ios ? ' me' : ''}"><h4>🍎 الآيفون (Safari)</h4><ol>
+      <li>افتح الرابط في متصفح <b>Safari</b> (وليس من داخل واتساب أو إنستغرام).</li>
+      <li>اضغط زر المشاركة <b>⬆️</b> أسفل الشاشة.</li>
+      <li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم اضغط <b>«إضافة»</b>.</li>
+      <li>افتح التطبيق من أيقونته الجديدة، وسجّل الدخول، ثم اضغط <b>«🔔 تفعيل التنبيهات»</b>.</li></ol>
+      <p class="note">التنبيهات على الآيفون تحتاج iOS 16.4 أو أحدث، وتعمل فقط عند فتح البوابة من أيقونة الشاشة الرئيسية.</p></div>`;
+  const andS = `<div class="pos${and ? ' me' : ''}"><h4>🤖 أندرويد (Chrome)</h4><ol>
+      <li>افتح الرابط في متصفح <b>Chrome</b>.</li>
+      <li>اضغط <b>«تثبيت الآن»</b> بالأعلى إن ظهر، أو اضغط <b>⋮</b> أعلى الشاشة.</li>
+      <li>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«تثبيت»</b>.</li>
+      <li>افتح التطبيق، وسجّل الدخول، ثم اضغط <b>«🔔 تفعيل التنبيهات»</b>.</li></ol></div>`;
+  let qr = '';
+  if(!pMobile() && window.QRGEN){ try{ const q = window.QRGEN(0, 'M'); q.addData(url); q.make(); qr = `<div class="pqr"><img alt="QR" src="${q.createDataURL(4, 2)}"><small>امسح الرمز بكاميرا الجوال لفتح التطبيق</small></div>`; }catch(e){} }
+  pModal(`<h3>📲 ثبّت تطبيق بوابة السفر</h3>
+    <p class="psub">أيقونة على شاشة جوالك تفتح البوابة بلمسة واحدة، وتصلك <b>نتيجة بناتك ورسائل المدرسة</b> كتنبيه فور صدورها — مجاناً وبدون متجر تطبيقات.</p>
+    ${pDeferred ? '<button type="button" class="pgo" id="pmNow">⬇️ تثبيت الآن</button>' : ''}
+    ${!inApp ? `<a class="pgo" href="${esc(PUSH_APP_URL)}" target="_blank" rel="noopener">🌐 افتح رابط التطبيق</a>` : ''}
+    <div class="plink"><span style="flex:1">${esc(url)}</span><button type="button" id="pmCopy">نسخ</button></div>${qr}
+    ${ios ? iosS + andS : andS + iosS}`);
+  if($('pmNow')) $('pmNow').onclick = async () => { const d = pDeferred; pDeferred = null; try{ d.prompt(); await d.userChoice; }catch(e){} pClose(); };
+  $('pmCopy').onclick = () => { const b = $('pmCopy'); try{ navigator.clipboard.writeText(url).then(() => { b.textContent = '✓ تم النسخ'; }); }catch(e){ b.textContent = '—'; } };
+}
+
+/* ---------- 🔔 بطاقة التنبيهات داخل «أولياء الأمور» ---------- */
+function pushHub(){
+  const hub = document.querySelector('#homeCard .hub'); if(!hub) return;
+  const old = document.getElementById('pushBox'); if(old) old.remove();
+  const box = document.createElement('div'); box.id = 'pushBox';
+  const pg = hub.querySelector('.pg2'); hub.insertBefore(box, pg || null);
+  if(!pushCtx() || !pushOnCfg()){ box.innerHTML = installBtn('pInstHub'); if($('pInstHub')) $('pInstHub').onclick = showInstall; return; }
+  pushPaint();
+  pushRefresh();
+}
+function pushPaint(msg){
+  const box = document.getElementById('pushBox'); if(!box) return;
+  const K = pushCtx() || [], names = K.map(k => k.first).filter(Boolean).join(' و') || 'بناتك';
+  const st = pushSt(), perm = window.Notification ? Notification.permission : 'default';
+  const card = (cls, title, sub, btns) => `<div class="pushc ${cls}"><div class="pbell">${cls === 'on' ? '🔔' : '🔕'}</div><div class="ptx"><b>${title}</b><small>${sub}</small>${msg ? `<small class="perr">${esc(msg)}</small>` : ''}</div><div class="pbt">${btns}</div></div>`;
+  let h;
+  if(IS_DEMO){
+    h = st ? card('on', '✅ التنبيهات مفعّلة على هذا الجهاز', `تصلك نتيجة ${esc(names)} ورسائل المدرسة على شاشة الجوال فور صدورها.`,
+          '<button type="button" class="gold" id="puTest">📨 جرّب تنبيهاً</button><button type="button" class="lite" id="puOff">إيقاف التنبيهات</button>')
+      : card('', 'فعّل تنبيهات الجوال', `اعرف فور صدور نتيجة ${esc(names)} أو وصول رسالة من المدرسة — بدون فتح البوابة.`, '<button type="button" class="gold" id="puOn">🔔 تفعيل التنبيهات</button>');
+  } else if(!IS_API){
+    h = card('', 'تنبيهات الجوال متاحة في تطبيق البوابة', `ثبّت التطبيق على جوالك، ثم سجّل الدخول منه واضغط «🔔 تفعيل التنبيهات» لتصلك نتيجة ${esc(names)} ورسائل المدرسة فوراً.`, '<button type="button" class="gold" id="puInst">📲 ثبّت التطبيق</button>');
+  } else if(pIOS() && !pStand()){
+    h = card('', 'خطوة واحدة قبل التنبيهات', 'على الآيفون تعمل التنبيهات بعد إضافة البوابة إلى الشاشة الرئيسية وفتحها من أيقونتها.', '<button type="button" class="gold" id="puInst">📲 طريقة التثبيت</button>');
+  } else if(!pushCan()){
+    h = card('', 'التنبيهات غير مدعومة في هذا المتصفح', pIOS() ? 'حدّث الآيفون إلى iOS 16.4 أو أحدث.' : 'افتح التطبيق في Chrome أو Safari.', '<button type="button" class="lite" id="puInst">📲 طريقة التثبيت</button>');
+  } else if(perm === 'denied'){
+    h = card('', 'التنبيهات محظورة على هذا الجهاز', pIOS() ? 'افتح الإعدادات ← الإشعارات ← بوابة السفر ← السماح بالإشعارات، ثم عد هنا.' : 'اضغط 🔒 بجانب الرابط (أو إعدادات التطبيق) ← الأذونات ← الإشعارات ← سماح، ثم عد هنا.', '<button type="button" class="lite" id="puRe">↻ تحقّق مجدداً</button>');
+  } else if(st && st.fcm && perm === 'granted'){
+    h = card('on', '✅ التنبيهات مفعّلة على هذا الجهاز', `تصلك نتيجة ${esc(names)} ورسائل المدرسة على شاشة الجوال فور صدورها.`, '<button type="button" class="lite" id="puOff">إيقاف التنبيهات</button>');
+  } else {
+    h = card('', 'فعّل تنبيهات الجوال', `اعرف فور صدور نتيجة ${esc(names)} أو وصول رسالة من المدرسة — بدون فتح البوابة.`, '<button type="button" class="gold" id="puOn">🔔 تفعيل التنبيهات</button>');
+  }
+  box.innerHTML = h;
+  if($('puOn')) $('puOn').onclick = () => pushEnable($('puOn'));
+  if($('puOff')) $('puOff').onclick = () => pushDisable($('puOff'));
+  if($('puInst')) $('puInst').onclick = showInstall;
+  if($('puRe')) $('puRe').onclick = () => pushPaint();
+  if($('puTest')) $('puTest').onclick = () => { const b = $('puTest'), K = pushCtx() || [{first:'نورة'}]; b.disabled = true; b.textContent = '⏳ خلال 3 ثوانٍ…';
+    setTimeout(() => { b.disabled = false; b.textContent = '📨 جرّب تنبيهاً'; pNotify('🎓 نتيجة ' + K[0].first + ' لنهاية العام متاحة الآن', 'اضغط لعرض النتيجة والشهادة في بوابة السفر.'); }, 3000); };
+}
+async function pushFirebase(){
+  const c = await call('pushConfig', {});
+  if(!c || !c.on) throw new Error('off');
+  const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+  const [A, M] = await Promise.all([import(PUSH_FB + 'firebase-app.js'), import(PUSH_FB + 'firebase-messaging.js')]);
+  if(!(await M.isSupported())) throw new Error('unsupported');
+  const app = A.getApps().length ? A.getApps()[0] : A.initializeApp(c.cfg);
+  const msg = M.getMessaging(app);
+  return { msg, M, token: () => M.getToken(msg, {vapidKey:c.vapid, serviceWorkerRegistration:reg}) };
+}
+async function pushEnable(btn){
+  const K = pushCtx(); if(!K) return;
+  let perm = 'default';
+  try{ perm = await Notification.requestPermission(); }catch(e){ perm = window.Notification ? Notification.permission : 'denied'; }   // أولاً — داخل ضغطة الزر (شرط الآيفون)
+  if(IS_DEMO){
+    pushSave({demo:true, at:Date.now()}); pushPaint();
+    setTimeout(() => pNotify('✅ تم تفعيل تنبيهات بوابة السفر', 'ستصلك هنا رسائل المدرسة ونتائج ' + K.map(k => k.first).join(' و') + ' فور صدورها.'), 700);
+    return;
+  }
+  if(perm !== 'granted') return pushPaint(perm === 'denied' ? '' : 'لم يتم السماح بالتنبيهات — اضغط «تفعيل» مرة أخرى واختر «سماح».');
+  btn.disabled = true; btn.textContent = '⏳ جارٍ التفعيل…';
+  try{
+    const F = await pushFirebase(), fcm = await F.token();
+    const r = await call('pushRegister', {fcm, tokens:K.map(k => k.token), kind:pKind(), hello:true});
+    if(!r || r.status !== 'ok') throw new Error(r && r.message || 'تعذّر التفعيل');
+    pushSave({fcm, at:Date.now()}); pFresh = true; pushPaint();
+  }catch(e){
+    pushPaint(e && e.message === 'off' ? 'التنبيهات لم تُفعَّل من المدرسة بعد.' : e && e.message === 'unsupported' ? 'هذا المتصفح لا يدعم التنبيهات.' : (e && /[؀-ۿ]/.test(e.message) ? e.message : 'تعذّر التفعيل — تحقق من الإنترنت وحاول مجدداً.'));
+  }
+}
+async function pushDisable(btn){
+  const st = pushSt(); btn.disabled = true;
+  if(st && st.fcm){ try{ await call('pushUnregister', {fcm:st.fcm}); }catch(e){} try{ const F = await pushFirebase(); await F.M.deleteToken(F.msg); }catch(e){} }
+  pushSave(null); pushPaint();
+}
+/* بعد كل دخول: يحدّث رمز الجهاز وأسماء البنات بصمت (مرة واحدة في كل فتح) */
+async function pushRefresh(){
+  if(pFresh || !IS_API || !pushCan() || Notification.permission !== 'granted') return;
+  const st = pushSt(), K = pushCtx(); if(!st || !st.fcm || !K) return;
+  pFresh = true;
+  try{ const F = await pushFirebase(), fcm = await F.token();
+    const r = await call('pushRegister', {fcm, tokens:K.map(k => k.token), kind:pKind()});
+    if(r && r.status === 'ok') pushSave({fcm, at:Date.now()});
+  }catch(e){}
+}
+/* تنبيه يظهر أعلى الشاشة (المحاكاة في النسخة التجريبية + تأكيد الإرسال للإدارة) */
+function pNotify(title, body, onTap){
+  const old = document.querySelector('.pnotif'); if(old) old.remove();
+  const n = document.createElement('div'); n.className = 'pnotif';
+  const logo = (state.cfg && state.cfg.logo) || (typeof SCHOOL_LOGO !== 'undefined' ? SCHOOL_LOGO : '');
+  n.innerHTML = `<div class="pic">${logo ? `<img src="${esc(logo)}" alt="">` : '🎓'}</div><div class="pb"><div class="pm"><span>بوابة السفر</span><span>الآن</span></div><b>${esc(title)}</b><span class="bd">${esc(body || '')}</span></div>`;
+  document.body.appendChild(n); requestAnimationFrame(() => requestAnimationFrame(() => n.classList.add('show')));
+  const bye = () => { n.classList.remove('show'); setTimeout(() => n.remove(), 500); };
+  n.onclick = () => { bye(); (onTap || (() => { try{ parentHub(); }catch(e){} }))(); };
+  setTimeout(bye, 7000);
+  try{ if(IS_DEMO && window.Notification && Notification.permission === 'granted' && navigator.serviceWorker && navigator.serviceWorker.controller)
+    navigator.serviceWorker.ready.then(r => r.showNotification(title, {body, icon:'icons/icon-192.png', tag:'demo'})).catch(() => {}); }catch(e){}
+}
+/* ---------- ربط بالواجهة الحالية ---------- */
+(function(){
+  const _home = renderHome, _hub = parentHub, _call = call;
+  renderHome = function(){ const r = _home.apply(this, arguments);
+    try{ const d = document.querySelector('#homeCard .ld'); if(d && !pStand()){ d.insertAdjacentHTML('beforeend', installBtn('pInstHome')); if($('pInstHome')) $('pInstHome').onclick = showInstall; } }catch(e){}
+    return r; };
+  parentHub = function(){ const r = _hub.apply(this, arguments); try{ pushHub(); }catch(e){} return r; };
+  call = function(fn, arg){
+    const p = _call(fn, arg);
+    if(fn === 'sendNotice') p.then(r => { if(!r || r.status !== 'ok') return;
+      if(IS_DEMO && pushSt() && arg.push !== false){ const K = kidsGet(), who = arg.type === 'all' ? null : (K.find(k => arg.type === 'student' ? k.civil === String(arg.civil) : k.stage === arg.stage) || K[0] || {first:'ابنتك'});
+        setTimeout(() => pNotify((who ? '🔔 بخصوص ' + who.first + ': ' : '📢 ') + arg.title, arg.body || 'افتح البوابة لقراءة الإشعار.'), 1500); }
+      else if(r.pushed > 0) setTimeout(() => pNotify('🔔 أُرسل تنبيه إلى ' + r.pushed + ' جهاز', 'وصل الإشعار إلى جوالات أولياء الأمور المعنيين.', () => {}), 600);
+    }).catch(() => {});
+    return p;
+  };
+  if(document.querySelector('#homeCard .ld') && !document.getElementById('pInstHome')) try{ renderHome(); }catch(e){}
+})();
+</script>
+<!-- push-mod:end -->
 </body>
 </html>
