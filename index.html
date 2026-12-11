@@ -2002,7 +2002,7 @@ const ROLE_UI = [
   {k:'head', t:'رئيسة القسم', d:'قسمي وفصولي والتقوية', c1:'#2f5fd0', c2:'#1e3f96', i:'book', p:[['chart','الإحصائيات'],['book','قسمي وفصولي']]},
   {k:'social', t:'الأخصائية الاجتماعية', d:'الحالات والمقابلات', c1:'#d4566b', c2:'#a03349', i:'heart', p:[['users','حالات الأخصائية'],['chart','تقرير مستوى الطالبات'],['trend','المتابعة والدعم'],['cal','مواعيد المقابلات'],['msg','واتساب أولياء الأمور'],['bell','إشعارات أولياء الأمور']]},
   {k:'accounts', t:'قسم الحسابات', d:'السداد والرسوم', c1:'#16996b', c2:'#0b6e4b', i:'card', p:[['pay','السداد والمسددات']]},
-  {k:'media', t:'اللجنة الإعلامية', d:'الأوائل ولوحة الشرف', c1:'#e08a1e', c2:'#b4650a', i:'mega', p:[['medal','الأوائل'],['star','لوحة الشرف'],['doc','شهادات التقدير']]},
+  {k:'media', t:'اللجنة الإعلامية', d:'الأوائل ولوحة الشرف والإشعارات العامة', c1:'#e08a1e', c2:'#b4650a', i:'mega', p:[['medal','الأوائل'],['star','لوحة الشرف'],['doc','شهادات التقدير'],['mega','الإشعارات العامة']]},
 ];
 function renderAdminLogin(msg){
   cleanView(); document.body.classList.add('staff');
@@ -2070,7 +2070,7 @@ const ADM_TABS = [['stats','📊','الإحصائيات','مقارنة المو�
   ['sreport','📊','تقرير مستوى الطالبات','المساعد التربوي: تشخيص وتوصيات لكل طالبة'],['sfollow','🧭','المتابعة والدعم','يحتجن دعم والأكثر تحسّناً والخطة العلاجية'],
   ['mtop','🏆','الطالبات الأوائل','ترتيب الأوائل مع المكرر للطباعة'],['mhonor','🎖️','لوحة الشرف','لوحات الشرف جاهزة للطباعة'],['mcert','📜','شهادات التقدير','شهادة لكل طالبة وطباعة الكل']];
 /* الصفحات المتاحة لكل دور (والخادم يتحقق أيضاً) */
-const ROLE_TABS = {head:['stats'], social:['sreport','cases','sfollow','notify','slots'], accounts:['pay'], media:['mtop','mhonor','mcert']};
+const ROLE_TABS = {head:['stats'], social:['sreport','cases','sfollow','notify','slots'], accounts:['pay'], media:['mtop','mhonor','mcert','notify']};
 /* أزرار مختصرة تفتح صفحة فرعية مباشرة */
 const ALIAS = {sreport:['girls','report'], sfollow:['girls','follow'], mtop:['girls','top'], mhonor:['girls','honor'], mcert:['girls','cert']};
 const ROLE_GIRLS = {social:['report'], media:['top','honor','cert']};
@@ -2782,17 +2782,18 @@ async function renderNotify(d){
   const st = P.find(x => x.stage === f.stage), grades = st ? st.grades.map(g => g.label) : [];
   $('dashBody').innerHTML = `<section class="dcard wide" style="margin-bottom:12px"><h3>📣 إرسال إشعار لأولياء الأمور</h3>
       <div class="ntpl">${TPL.map((t, i) => `<button type="button" class="btn ghost sm" data-tpl="${i}">${t[0]}</button>`).join('')}</div>
-      <div class="pfil p2"><label>يصل إلى<select class="ssel" id="ntType">${[['all','الجميع'],['stage','مرحلة'],['grade','صف'],['student','طالبة محددة']].map(([v, l]) => optH(v, l, f.type)).join('')}</select></label>
+      <div class="pfil p2"><label>يصل إلى<select class="ssel" id="ntType">${(roleKey() === 'media' ? [['all','الجميع (إشعار عام)']] : [['all','الجميع'],['stage','مرحلة'],['grade','صف'],['student','طالبة محددة']]).map(([v, l]) => optH(v, l, f.type)).join('')}</select></label>
         ${f.type !== 'all' && f.type !== 'student' ? `<label>المرحلة<select class="ssel" id="ntStage">${f.stage ? '' : optH('','— اختر المرحلة —','')}${P.map(x => optH(x.stage, 'المرحلة ' + x.stage, f.stage)).join('')}</select></label>` : ''}
         ${f.type === 'grade' ? `<label>الصف<select class="ssel" id="ntGrade">${f.grade ? '' : optH('','— اختر الصف —','')}${grades.map(g => optH(g, 'الصف ' + g, f.grade)).join('')}</select></label>` : ''}
         ${f.type === 'student' ? `<label>المرحلة<select class="ssel" id="ntStage">${f.stage ? '' : optH('','— اختر المرحلة —','')}${P.map(x => optH(x.stage, 'المرحلة ' + x.stage, f.stage)).join('')}</select></label><label>الرقم المدني للطالبة<input class="auq" id="ntCivil" inputmode="numeric" maxlength="12" value="${esc(f.civil)}" placeholder="12 رقماً"></label>` : ''}</div>
       <label class="ntl">عنوان الإشعار<input class="auq" id="ntTitle" maxlength="80" value="${esc(f.title)}" placeholder="مثال: 🎉 نتائج الفصل الأول متاحة"></label>
       <label class="ntl">نص الإشعار<textarea id="ntBody" rows="4" maxlength="600" placeholder="اكتب الرسالة…">${esc(f.body)}</textarea></label>
       <label class="ntl">📅 تاريخ انتهاء الإشعار (اختياري)<input class="auq" id="ntUntil" type="date" value="${esc(f.until || '')}"><small class="unote" style="display:block;margin-top:2px">بعد هذا التاريخ يظهر الإشعار لأولياء الأمور مشطوباً بعلامة «⏱ انتهى» في آخر القائمة.</small></label>
+      <label class="ntl" style="display:flex;gap:8px;align-items:center;cursor:pointer;background:#fff8e6;border:1.5px solid #f0d58c;border-radius:12px;padding:8px 12px"><input type="checkbox" id="ntPush" ${f.push === false ? '' : 'checked'} style="width:20px;height:20px"><span>🔔 <b>أرسله أيضاً كتنبيه على جوالات أولياء الأمور</b><small style="display:block;color:#5b6475">يصل فوراً لكل ولي أمر فعّل التنبيهات من تطبيق البوابة</small></span></label>
       <button class="btn" id="ntGo" style="margin-top:8px">📣 إرسال الإشعار</button>
       <p class="unote">يظهر الإشعار في «🔔» داخل التطبيق لكل ولي أمر حفظ ابنته على جهازه («⭐ حفظ الطالبة على هذا الجهاز» بعد عرض النتيجة).</p></section>
     <section class="dcard wide"><h3>🗂 الإشعارات المرسلة</h3><div id="ntList"><span class="spin dark"></span></div></section>`;
-  const keep = () => { f.title = $('ntTitle').value; f.body = $('ntBody').value; f.until = $('ntUntil').value; if($('ntCivil')) f.civil = $('ntCivil').value; };
+  const keep = () => { f.push = !$('ntPush') || $('ntPush').checked; f.title = $('ntTitle').value; f.body = $('ntBody').value; f.until = $('ntUntil').value; if($('ntCivil')) f.civil = $('ntCivil').value; };
   document.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { const t = TPL[Number(b.dataset.tpl)]; f.title = t[1]; f.body = t[2]; $('ntTitle').value = t[1]; $('ntBody').value = t[2]; });
   $('ntType').onchange = e => { keep(); f.type = e.target.value; f.grade = ''; renderNotify(d); };
   if($('ntStage')) $('ntStage').onchange = e => { keep(); f.stage = e.target.value; f.grade = ''; renderNotify(d); };
@@ -2808,10 +2809,10 @@ async function renderNotify(d){
     if(f.type === 'all' && !$('ntGo').classList.contains('cf')){ const g = $('ntGo'); g.classList.add('cf'); g.innerHTML = '⚠️ سيظهر لكل أولياء الأمور وفي شريط الأخبار — اضغط مرة أخرى للتأكيد';
       setTimeout(() => { if(g.isConnected && g.classList.contains('cf') && !g.disabled){ g.classList.remove('cf'); g.innerHTML = '📣 إرسال الإشعار'; } }, 6000); return; }
     const b = $('ntGo'); b.classList.remove('cf'); b.disabled = true; b.innerHTML = BUSY('جارٍ الإرسال…');
-    let r; try{ r = await call('sendNotice', {pin:adm.pin, type:f.type, stage:f.stage, grade:f.grade, civil:f.civil, title:f.title, body:f.body, until:f.until || ''}); }catch(e){ r = {status:'error', message:'تعذر الاتصال بالخادم.'}; }
+    let r; try{ r = await call('sendNotice', {pin:adm.pin, type:f.type, stage:f.stage, grade:f.grade, civil:f.civil, title:f.title, body:f.body, until:f.until || '', push:f.push !== false}); }catch(e){ r = {status:'error', message:'تعذر الاتصال بالخادم.'}; }
     b.disabled = false; b.innerHTML = '📣 إرسال الإشعار';
     if(r.status !== 'ok'){ showAlert({ico:'pick', title:'تعذّر الإرسال', body:esc(r.message || ''), btn:'حسناً'}); return; }
-    Object.assign(f, {title:'', body:'', civil:'', until:''}); showAlert({ico:'pick', title:'تم إرسال الإشعار ✓', body:'سيظهر لأولياء الأمور في «🔔 إشعارات المدرسة» داخل التطبيق.', btn:'حسناً', then:() => renderNotify(d)});
+    Object.assign(f, {title:'', body:'', civil:'', until:''}); showAlert({ico:'pick', title:'تم إرسال الإشعار ✓', body:'سيظهر لأولياء الأمور في «🔔 إشعارات المدرسة» داخل التطبيق.' + (r.pushed > 0 ? '<br>🔔 ووصل كتنبيه على <b>' + r.pushed + '</b> جهاز.' : ''), btn:'حسناً', then:() => renderNotify(d)});
   };
   let L; try{ L = await call('listNotices', {pin:adm.pin}); }catch(e){ L = {status:'error'}; }
   if(!$('ntList')) return;
@@ -4740,7 +4741,7 @@ function pNotify(title, body, onTap){
   call = function(fn, arg){
     const p = _call(fn, arg);
     if(fn === 'sendNotice') p.then(r => { if(!r || r.status !== 'ok') return;
-      if(IS_DEMO && pushSt()){ const K = kidsGet(), who = arg.type === 'all' ? null : (K.find(k => arg.type === 'student' ? k.civil === String(arg.civil) : k.stage === arg.stage) || K[0] || {first:'ابنتك'});
+      if(IS_DEMO && pushSt() && arg.push !== false){ const K = kidsGet(), who = arg.type === 'all' ? null : (K.find(k => arg.type === 'student' ? k.civil === String(arg.civil) : k.stage === arg.stage) || K[0] || {first:'ابنتك'});
         setTimeout(() => pNotify((who ? '🔔 بخصوص ' + who.first + ': ' : '📢 ') + arg.title, arg.body || 'افتح البوابة لقراءة الإشعار.'), 1500); }
       else if(r.pushed > 0) setTimeout(() => pNotify('🔔 أُرسل تنبيه إلى ' + r.pushed + ' جهاز', 'وصل الإشعار إلى جوالات أولياء الأمور المعنيين.', () => {}), 600);
     }).catch(() => {});
