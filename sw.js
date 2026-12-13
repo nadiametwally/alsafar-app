@@ -1,8 +1,8 @@
 /* عامل الخدمة: يحفظ واجهة التطبيق ليفتح بسرعة وبدون إنترنت.
    النتائج نفسها لا تُحفظ أبداً — تُجلب من الخادم في كل مرة. */
-const CACHE = 'results-app-v92';
+const CACHE = 'results-app-v93';
 const SHELL = ['./', './index.html', './manifest.json',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
+  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './lib/jspdf.umd.min.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
