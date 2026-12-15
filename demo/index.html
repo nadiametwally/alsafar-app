@@ -1299,7 +1299,7 @@ const DEMO_SEC = {
     sc:[['قرآن كريم',20,10,19],['تربية إسلامية',40,20,37],['لغة عربية',60,30,55],['لغة إنجليزية',60,30,52.5],['رياضيات',80,40,71],['كيمياء',60,30,54],
         ['فيزياء',60,30,50.5],['أحياء',40,20,36],['اجتماعيات',40,20,38],['تربية بدنية',20,10,20],['المعلوماتية وطرق البحث',20,10,19]] },
   '300000000005': { paid:false },
-  '300000000006': { paid:true, name:'طالب تجريبي حادي عشر علمي مسدد', track:'حادي عشر علمي', grade:'الصف الحادي عشر - علمي',
+  '300000000006': { paid:true, name:'لولوة فهد العلي', track:'حادي عشر علمي', grade:'الصف الحادي عشر - علمي',
     sc:[['قرآن كريم',20,10,20],['تربية إسلامية',40,20,38],['لغة عربية',80,40,72],['لغة إنجليزية',80,40,70],['تربية بدنية',20,10,20],
         ['المعلوماتية وطرق البحث',20,10,19],['رياضيات',100,50,88],['فيزياء',80,40,69],['كيمياء',80,40,72],['أحياء',60,30,51],['جيولوجيا',60,30,54],
         ['اختيار حر 1',20,0,20],['اختيار حر 2',20,0,19]], electives:['إعلام وصحافة - باللغة العربية','التصميم الزخرفي'] },
@@ -1330,7 +1330,7 @@ function demoLookup(r){
     const subjects=sc.map(([name,score])=>({name,max:100,min:40,score,note:''}));
     const rated=['تكنولوجيا الاتصال','تربية موسيقية','تربية بدنية','تربية فنية'].map(name=>({name,max:100,min:0,rating:'امتياز'}));
     const total=subjects.reduce((a,x)=>a+x.score,0), percent=Math.round(total/700*10000)/100;
-    return {status:'ok',name:'طالب تجريبي ابتدائي مسدد',civilId:r.civilId,stage:'الابتدائية',track:'',grade:'الصف الخامس',section:'1',term:r.term,
+    return {status:'ok',name:'دانة يوسف المطيري',civilId:r.civilId,stage:'الابتدائية',track:'',grade:'الصف الخامس',section:'1',term:r.term,
             subjects,rated,totalMax:700,totalMin:280,total,percent,gradeLabel:'امتياز',stars:5};
   }
   const d = r.stage==='الثانوية' && DEMO_SEC[r.civilId];
@@ -1360,7 +1360,7 @@ function demoLookup(r){
     const sc=[['قرآن كريم',100],['تربية إسلامية',99],['لغة عربية',95.5],['لغة إنجليزية',99],['رياضيات',98.5],['علوم',100],['اجتماعيات',99],['حاسب آلي',100],['تربية بدنية',100]];
     const subjects=sc.map(([name,score])=>({name,max:100,min:50,score,note:''}));
     const rated=[['الاقتصاد المنزلي','امتياز'],['دراسات عملية',''],['تربية فنية','امتياز'],['تربية موسيقية','امتياز']].map(([name,rating])=>({name,max:100,min:0,rating}));
-    return {status:'ok',name:'طالب تجريبي مسدد',civilId:r.civilId,stage:'المتوسطة',track:'',grade:'الصف التاسع',section:'1',term:r.term,
+    return {status:'ok',name:'جود محمد الرشيد',civilId:r.civilId,stage:'المتوسطة',track:'',grade:'الصف التاسع',section:'1',term:r.term,
             subjects,rated,totalMax:900,totalMin:450,total:891,percent:99,gradeLabel:'امتياز',stars:5,result:'ناجح'};
   }
   return {status:'error',message:'لم يتم العثور على طالب بهذا الرقم المدني في المرحلة المختارة.'};
@@ -1371,8 +1371,8 @@ const DEMO_VIEWS = {}, DEMO_CREDIT = {};
 /* حساب ولي الأمر (تجريبي): رقم ولي الأمر 285010100001 (ابنته 300000000009) */
 function demoParentAuth(r){
   const nA = v => String(v||'').replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase();
-  const g = String(r.gCivil), P = g === '285010100002' ? DEMO_PARENT2 : DEMO_PARENT, save = () => { try{ localStorage.setItem(g === '285010100002' ? 'alsafar_demo_preg2' : 'alsafar_demo_preg', JSON.stringify(P)); }catch(e){} };
-  const kids = g === '285010100002' ? [{civil:'300000000004', stage:'الثانوية', first:'هيا', grade:'العاشر', sec:'1', token:'DEMO3000000000044'}] : g === '285010100001' ? [{civil:'300000000009', stage:'المتوسطة', first:'نورة', grade:'السابع', sec:'1', token:'DEMO3000000000091'},
+  const g = String(r.gCivil), P = NEWG[g] ? demoNewP(g) : DEMO_PARENT, save = () => { try{ localStorage.setItem(NEWG[g] ? 'alsafar_demo_preg_' + g : 'alsafar_demo_preg', JSON.stringify(P)); }catch(e){} };
+  const kids = NEWG[g] ? [NEWG[g]] : g === '285010100001' ? [{civil:'300000000009', stage:'المتوسطة', first:'نورة', grade:'السابع', sec:'1', token:'DEMO3000000000091'},
     {civil:'300000000003', stage:'الثانوية', first:'سارة', grade:'الحادي عشر - أدبي', sec:'1', token:'DEMO3000000000032'},
     {civil:'300000000002', stage:'المتوسطة', first:'ريم', grade:'التاسع', sec:'1', token:'DEMO3000000000023'}] : null;
   if(!kids) return {status:'error', attemptsLeft:2, message:'هذا الرقم المدني غير مسجّل لدى المدرسة كولي أمر لأي طالبة. تبقّت محاولتان.'};
@@ -1393,7 +1393,12 @@ function demoParentAuth(r){
   return {status:'ok', kids};
 }
 /* يحاكي الخادم: تسجيل الحساب يبقى محفوظاً، أما الدخول فيُطلب في كل فتح */
-const DEMO_PARENT2 = (() => { try{ return JSON.parse(localStorage.getItem('alsafar_demo_preg2') || '{}') || {}; }catch(e){ return {}; } })();
+/* أولياء أمور جدد غير مسجّلين — لتجربة «إنشاء حساب جديد» (كل رقم له حسابه على هذا الجهاز) */
+const NEWG = {'285010100002':{civil:'300000000004', stage:'الثانوية', first:'هيا', grade:'العاشر', sec:'1', token:'DEMO3000000000044'},
+  '285010100003':{civil:'300000000006', stage:'الثانوية', first:'لولوة', grade:'الحادي عشر - علمي', sec:'1', token:'DEMO3000000000063'},
+  '285010100004':{civil:'300000000001', stage:'المتوسطة', first:'جود', grade:'التاسع', sec:'1', token:'DEMO3000000000014'},
+  '285010100005':{civil:'300000000008', stage:'الابتدائية', first:'دانة', grade:'الخامس', sec:'1', token:'DEMO3000000000085'}}, DEMO_NEWP = {};
+function demoNewP(g){ if(!DEMO_NEWP[g]){ try{ DEMO_NEWP[g] = JSON.parse(localStorage.getItem('alsafar_demo_preg_' + g) || '{}') || {}; }catch(e){ DEMO_NEWP[g] = {}; } } return DEMO_NEWP[g]; }
 const DEMO_PARENT = (() => { try{ const j = JSON.parse(localStorage.getItem('alsafar_demo_preg') || 'null'); if(j && j.q) return j; }catch(e){} return {q:'ما اسم أول مدرسة درستَ فيها؟', a:'السفر', pin:'482915'}; })(), DEMO_PQS = ['ما اسم أول مدرسة درستَ فيها؟', 'ما اسم أعزّ صديق لك في الطفولة؟', 'في أي مدينة وُلد والدك؟', 'ما نوع أول سيارة امتلكتها؟', 'ما اسم معلّمك المفضّل في المدرسة؟'];
 const DEMO_PAID = {}, DEMO_PAYCLICK = {}, DEMO_TWIN = {'300000000002':'300000000001', '300000000005':'300000000004', '300000000007':'300000000006'};
 function demoCall(fn, arg){
