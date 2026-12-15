@@ -1,6 +1,6 @@
 /* عامل الخدمة: يحفظ واجهة التطبيق ليفتح بسرعة وبدون إنترنت.
    النتائج نفسها لا تُحفظ أبداً — تُجلب من الخادم في كل مرة. */
-const CACHE = 'results-app-v93';
+const CACHE = 'results-app-v94';
 const SHELL = ['./', './index.html', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './lib/jspdf.umd.min.js'];
 
@@ -15,6 +15,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;   // الخادم والنتائج: بدون تخزين
+  if (url.pathname.indexOf('/demo/') >= 0) return;   // النسخة التجريبية لها عاملها الخاص ولا تُخلط بالتطبيق
   // الصفحة: الشبكة أولاً (لتصل التحديثات) ثم النسخة المحفوظة عند انقطاع الإنترنت
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return r; })
